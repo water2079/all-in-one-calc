@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>સરકારી કર્મચારી કેલ્ક્યુલેટર હબ</title>
+    <style>
+        /* Unified Layout Style */
+        :root {
+            --primary: #2c3e50;
+            --bg: #f0f2f5;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .main-header {
+            text-align: center;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+        /* Dashboard Grid */
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 30px;
+        }
+        .nav-btn {
+            padding: 15px 10px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: 0.3s;
+            border-bottom: 4px solid transparent;
+        }
+        .nav-btn:hover { background: #eef2f3; }
+        .nav-btn.active {
+            border-bottom: 4px solid #3498db;
+            background: #fff;
+            color: #3498db;
+        }
+        /* Section Containers */
+        .calc-section {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.3s ease;
+        }
+        .calc-section.active {
+            display: flex;
+            justify-content: center;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* RE-IMPORTING YOUR EXACT CSS FOR EACH CALCULATOR */
+        /* Note: Prefixed to avoid conflicts but kept as-is */
+        .card { background: #ffffff; width: 100%; max-width: 420px; padding: 24px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); border-top: 5px solid #2c3e50; margin-bottom: 50px;}
+        .container { background-color: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); text-align: center; width: 380px; }
+        label { font-weight: 600; display: block; margin-top: 16px; color: #444; font-size: 15px; text-align: left;}
+        input, select { width: 100%; padding: 12px; margin-top: 8px; font-size: 16px; border-radius: 8px; border: 1px solid #cbd5e0; box-sizing: border-box; }
+        .result, .result-box, #result { margin-top: 20px; padding: 18px; border-radius: 8px; display: none; text-align: left; }
+        .btn-action { width: 100%; margin-top: 25px; padding: 15px; font-size: 18px; font-weight: bold; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="main-header">
+    <h1>સરકારી કર્મચારી ઓલ-ઈન-વન કેલ્ક્યુલેટર</h1>
+</div>
+
+<div class="button-grid">
+    <button class="nav-btn active" onclick="openCalc(event, 'sec1')">બોર્ડ જુથ વીમા</button>
+    <button class="nav-btn" onclick="openCalc(event, 'sec2')">ગ્રેચ્યુઇટી</button>
+    <button class="nav-btn" onclick="openCalc(event, 'sec3')">રજા રોકડ (EL)</button>
+    <button class="nav-btn" onclick="openCalc(event, 'sec4')">પ્રોબેશન તારીખ</button>
+    <button class="nav-btn" onclick="openCalc(event, 'sec5')">રજાના દિવસો</button>
+    <button class="nav-btn" onclick="openCalc(event, 'sec6')">તારીખ +/-</button>
+    <button class="nav-btn" onclick="openCalc(event, 'sec7')">નિવૃતિ ગણતરી</button>
+</div>
+
+<div id="sec1" class="calc-section active">
+    <div class="card">
+        <h2>બોર્ડ જુથ વીમા યોજના માટે</h2>
+        <label>શરૂઆતનો માસ-વર્ષ (MM-YYYY) <input type="text" id="startDate" maxlength="7" placeholder="01-2020"></label>
+        <label>અંતિમ માસ-વર્ષ (MM-YYYY) <input type="text" id="endDate" maxlength="7" placeholder="12-2023"></label>
+        <label>માસિક પ્રીમિયમ કપાત (₹) <input type="number" id="factor" step="0.01" placeholder="દા.ત. 1.5"></label>
+        <button class="btn-action" style="background:#2c3e50" onclick="calculateInsurance()">ગણતરી કરો</button>
+        <div id="error1" style="color:red; margin-top:10px;"></div>
+        <div id="result1" class="result" style="background:#ebf8ff; border-left:5px solid #3182ce;"></div>
+    </div>
+</div>
+
+<div id="sec2" class="calc-section">
+    <div class="card" style="border-top-color:#27ae60">
+        <h2>ગ્રેચ્યુઇટી ગણતરી</h2>
+        <label>બેઝિક પગાર (Basic Pay) <input type="number" id="basic_grat" placeholder="0"></label>
+        <label>મોંઘવારી (DA %) <input type="number" id="da_grat" placeholder="0"></label>
+        <label>નોકરીના વર્ષ <input type="number" id="years_grat" placeholder="0"></label>
+        <button class="btn-action" style="background:#27ae60" onclick="calculateGratuity()">ગણતરી કરો</button>
+        <div id="result2" class="result" style="background: #e8f5e9; text-align: center; border-radius: 10px;"></div>
+    </div>
+</div>
+
+<div id="sec3" class="calc-section">
+    <div class="card" style="border-top-color:#2196f3">
+        <h2>વળતર રજા રોકડ રૂપાંતરણ (EL)</h2>
+        <label>છેલ્લો બેઝિક પગાર (Basic Pay) <input type="number" id="basic_el" placeholder="0"></label>
+        <label>મોંઘવારી (DA %) <input type="number" id="da_el" placeholder="0"></label>
+        <label>જમા વળતર રજા (મહત્તમ 300) <input type="number" id="leaves_el" placeholder="0"></label>
+        <button class="btn-action" style="background:#2196f3" onclick="calculateEL()">ગણતરી કરો</button>
+        <div id="result3" class="result" style="background: #e3f2fd; text-align: center; border: 1px solid #bbdefb;"></div>
+    </div>
+</div>
+
+<div id="sec4" class="calc-section">
+    <div class="card" style="border-top-color:#607d8b">
+        <h2>Probation Completion Calculator</h2>
+        <label>Date of Joining <input type="date" id="doj_prob" /></label>
+        <label>Two Years from Joining Date <input type="text" id="twoYears_prob" readonly /></label>
+        <label>Leave Taken (Days) <input type="number" id="leaveTaken_prob" min="0" /></label>
+        <label>PROBATION COMPLETE DATE <input type="text" id="finalDate_prob" style="font-weight:900; color:#0b3d0b" readonly /></label>
+    </div>
+</div>
+
+<div id="sec5" class="calc-section">
+    <div class="container">
+        <h2 style="color:#2c3e50; border-bottom:2px solid #3498db; padding-bottom:10px;">રજાના દિવસો ગણવા માટે</h2>
+        <label>રજા શરૂઆતની તારીખ: <input type="date" id="lv_date1"></label>
+        <label>રજા પૂર્ણ થવાની તારીખ: <input type="date" id="lv_date2"></label>
+        <button class="btn-action" style="background:#e67e22" onclick="calculateLeaveDays()">કુલ રજાની ગણતરી કરો</button>
+        <div id="result5" style="margin-top:20px; font-size:22px; font-weight:bold; color:#fff; padding:15px; background:#27ae60; border-radius:8px; display:none;"></div>
+    </div>
+</div>
+
+<div id="sec6" class="calc-section">
+    <div class="card" style="width:350px; border-top-color:#3498db">
+        <h2>તારીખમાં દિવસો ઉમેરવા કે ઘટાડવા</h2>
+        <label>તારીખ (DD/MM/YYYY) <input type="text" id="dateInput_math" placeholder="01/01/2024" maxlength="10"></label>
+        <label>ગણતરીનો પ્રકાર <select id="operation_math"><option value="add">દિવસો ઉમેરો (+)</option><option value="subtract">દિવસો બાદ કરો (-)</option></select></label>
+        <label>દિવસોની સંખ્યા <input type="number" id="daysAmount_math" value="0"></label>
+        <div style="margin-top: 20px; padding: 15px; background: #e7f3ff; border-radius: 8px; text-align: center; border: 1px dashed #3498db;">
+            <label style="text-align:center">નવી તારીખ</label>
+            <div id="result6" style="font-size: 1.5rem; font-weight: bold; color: #1e3a8a;">-- / -- / ----</div>
+        </div>
+    </div>
+</div>
+
+<div id="sec7" class="calc-section">
+    <div class="card" style="border-top:none; background:white;">
+        <h2 style="border-bottom: 2px solid #667eea;">નિવૃતિ & નોકરીના કુલ સમયનું કેલ્ક્યુલેટર</h2>
+        <label>જન્મ તારીખ (DD-MM-YYYY) <input type="text" id="birthDate" maxlength="10" placeholder="DD-MM-YYYY" oninput="formatDateSlash(this)"></label>
+        <label>નોકરીમાં જોડાયા તારીખ (DD-MM-YYYY) <input type="text" id="joiningDate_ret" maxlength="10" placeholder="DD-MM-YYYY" oninput="formatDateSlash(this)"></label>
+        <label>નિવૃત્તિ વય મર્યાદા</label>
+        <div style="background:#f8f9fa; padding:10px; border-radius:8px; margin-top:10px;">
+            <label style="font-weight:normal"><input type="radio" name="retAge" value="58" checked> અન્ય કર્મચારી (58 વર્ષ)</label>
+            <label style="font-weight:normal"><input type="radio" name="retAge" value="60"> રોજમદાર / વર્ગ-4 (60 વર્ષ)</label>
+        </div>
+        <button class="btn-action" style="background:#667eea" onclick="calculateRetirement()">ગણતરી કરો</button>
+        <div id="result7" class="result" style="display:none; background:#edf2f7; border-left:5px solid #27ae60; color:#2d3748; line-height:1.8;"></div>
+    </div>
+</div>
+
+<script>
+    function openCalc(evt, sectionId) {
+        var i, sections, navlinks;
+        sections = document.getElementsByClassName("calc-section");
+        for (i = 0; i < sections.length; i++) { sections[i].classList.remove("active"); }
+        navlinks = document.getElementsByClassName("nav-btn");
+        for (i = 0; i < navlinks.length; i++) { navlinks[i].classList.remove("active"); }
+        document.getElementById(sectionId).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+
+    /* --- LOGIC 1: INSURANCE --- */
+    function setupDateInput(input) {
+      input.addEventListener("input", () => {
+        let value = input.value.replace(/[^0-9]/g, "");
+        if (value.length > 6) value = value.slice(0, 6);
+        if (value.length >= 3) { value = value.slice(0, 2) + "-" + value.slice(2); }
+        input.value = value;
+      });
+    }
+    setupDateInput(document.getElementById("startDate"));
+    setupDateInput(document.getElementById("endDate"));
+
+    function calculateInsurance() {
+      const start = document.getElementById("startDate").value;
+      const end = document.getElementById("endDate").value;
+      const factor = parseFloat(document.getElementById("factor").value);
+      const err = document.getElementById("error1");
+      const res = document.getElementById("result1");
+      err.textContent = ""; res.style.display = "none";
+      const dateRegex = /^(0[1-9]|1[0-2])-\d{4}$/;
+      if (!dateRegex.test(start) || !dateRegex.test(end)) { err.textContent = "સાચી તારીખ લખો."; return; }
+      const [sm, sy] = start.split("-").map(Number);
+      const [em, ey] = end.split("-").map(Number);
+      let months = (ey * 12 + em) - (sy * 12 + sm) + 1;
+      if (months < 0) { err.textContent = "અંતિમ તારીખ મોટી હોવી જોઈએ."; return; }
+      res.style.display = "block";
+      res.innerHTML = `<b>કુલ મહિના:</b> ${months}<br><b>કુલ રકમ:</b> ₹${(months * factor).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    }
+
+    /* --- LOGIC 2: GRATUITY --- */
+    function calculateGratuity() {
+        const basic = parseFloat(document.getElementById('basic_grat').value) || 0;
+        const da = parseFloat(document.getElementById('da_grat').value) || 0;
+        const years = parseFloat(document.getElementById('years_grat').value) || 0;
+        if (basic <= 0 || years <= 0) return;
+        const pay = basic + (basic * da / 100);
+        let gratuity = pay * (15 / 26) * years;
+        let limitText = gratuity > 2000000 ? "મહત્તમ મર્યાદા ₹20,00,000 લાગુ" : "";
+        if (gratuity > 2000000) gratuity = 2000000;
+        const res = document.getElementById('result2');
+        res.style.display = 'block';
+        res.innerHTML = `<div style="color:#2e7d32">મળવાપાત્ર કુલ ગ્રેચ્યુઇટી</div><div style="font-size:28px; color:#1b5e20; font-weight:800">₹${Math.round(gratuity).toLocaleString('en-IN')}</div><div style="color:#d32f2f; font-size:13px">${limitText}</div>`;
+    }
+
+    /* --- LOGIC 3: EL --- */
+    function calculateEL() {
+        const basic = parseFloat(document.getElementById('basic_el').value) || 0;
+        const da = parseFloat(document.getElementById('da_el').value) || 0;
+        let leaves = parseFloat(document.getElementById('leaves_el').value) || 0;
+        if (basic <= 0 || leaves <= 0) { alert("સાચી વિગતો ભરો."); return; }
+        if (leaves > 300) leaves = 300;
+        const amount = ((basic + (basic * da / 100)) / 30) * leaves;
+        const res = document.getElementById('result3');
+        res.style.display = 'block';
+        res.innerHTML = `<div style="color:#0d47a1">મળવાપાત્ર રકમ</div><div style="font-size:28px; color:#0d47a1; font-weight:800">₹${Math.round(amount).toLocaleString('en-IN')}</div><div style="font-size:12px; color:#666; margin-top:10px;">* મહત્તમ ૩૦૦ દિવસ અને ૩૦ ના મહિના મુજબ.</div>`;
+    }
+
+    /* --- LOGIC 4: PROBATION --- */
+    const dojInput = document.getElementById('doj_prob');
+    const leaveInput = document.getElementById('leaveTaken_prob');
+    function fmtDate(date) { return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`; }
+    function calcProb() {
+        if (!dojInput.value) return;
+        const doj = new Date(dojInput.value);
+        const twoY = new Date(doj);
+        twoY.setFullYear(twoY.getFullYear() + 2);
+        twoY.setDate(twoY.getDate() - 1);
+        document.getElementById('twoYears_prob').value = fmtDate(twoY);
+        const finalD = new Date(twoY);
+        finalD.setDate(finalD.getDate() + (parseInt(leaveInput.value) || 0));
+        document.getElementById('finalDate_prob').value = fmtDate(finalD);
+    }
+    dojInput.addEventListener('change', calcProb);
+    leaveInput.addEventListener('input', calcProb);
+
+    /* --- LOGIC 5: LEAVE DAYS --- */
+    function calculateLeaveDays() {
+        const d1 = document.getElementById("lv_date1").value;
+        const d2 = document.getElementById("lv_date2").value;
+        if (!d1 || !d2) { alert("તારીખ પસંદ કરો."); return; }
+        const diff = Math.ceil(Math.abs(new Date(d2) - new Date(d1)) / (1000 * 60 * 60 * 24)) + 1;
+        const res = document.getElementById("result5");
+        res.style.display = "block";
+        res.innerHTML = "કુલ રજાના દિવસો: " + diff;
+    }
+
+    /* --- LOGIC 6: DATE MATH --- */
+    const dMathIn = document.getElementById('dateInput_math');
+    dMathIn.addEventListener('input', function (e) {
+        let input = e.target.value.replace(/\D/g, ''); 
+        if (input.length > 2 && input.length <= 4) input = input.slice(0, 2) + '/' + input.slice(2);
+        else if (input.length > 4) input = input.slice(0, 2) + '/' + input.slice(2, 4) + '/' + input.slice(4, 8);
+        e.target.value = input;
+        runMath();
+    });
+    document.getElementById('operation_math').addEventListener('input', runMath);
+    document.getElementById('daysAmount_math').addEventListener('input', runMath);
+    function runMath() {
+        const val = dMathIn.value; if (val.length < 10) return;
+        const p = val.split('/');
+        const date = new Date(p[2], p[1]-1, p[0]);
+        const amt = parseInt(document.getElementById('daysAmount_math').value) || 0;
+        if (document.getElementById('operation_math').value === 'add') date.setDate(date.getDate() + amt);
+        else date.setDate(date.getDate() - amt);
+        const res = document.getElementById('result6');
+        if (!isNaN(date.getTime())) res.innerText = `${String(date.getDate()).padStart(2,'0')}/${String(date.getMonth()+1).padStart(2,'0')}/${date.getFullYear()}`;
+        else res.innerText = "ખોટી તારીખ";
+    }
+
+    /* --- LOGIC 7: RETIREMENT --- */
+    function formatDateSlash(input) {
+        let value = input.value.replace(/\D/g, "");
+        if (value.length > 2) value = value.slice(0,2) + "-" + value.slice(2);
+        if (value.length > 5) value = value.slice(0,5) + "-" + value.slice(5,9);
+        input.value = value;
+    }
+    function calculateRetirement() {
+        const birthStr = document.getElementById("birthDate").value;
+        const joiningStr = document.getElementById("joiningDate_ret").value;
+        const retAge = parseInt(document.querySelector('input[name="retAge"]:checked').value);
+        if (birthStr.length !== 10) { alert("સાચી જન્મ તારીખ લખો"); return; }
+        const pDate = (s) => { const [d,m,y] = s.split("-"); return new Date(y, m-1, d); };
+        const birthDate = pDate(birthStr);
+        const today = new Date(); today.setHours(0,0,0,0);
+        let retDate = new Date(birthDate.getFullYear() + retAge, birthDate.getMonth() + 1, 0);
+        const getDiff = (s, e) => {
+            let y1=s.getFullYear(), m1=s.getMonth(), d1=s.getDate();
+            let y2=e.getFullYear(), m2=e.getMonth(), d2=e.getDate();
+            let yrs=y2-y1, mons=m2-m1, dys=d2-d1;
+            if(dys<0){ mons--; dys+=new Date(y2,m2,0).getDate(); }
+            if(mons<0){ yrs--; mons+=12; }
+            return {y:yrs, m:mons, d:dys};
+        };
+        let html = `<strong>નિવૃત્તિ તારીખ:</strong> ${String(retDate.getDate()).padStart(2,'0')}-${String(retDate.getMonth()+1).padStart(2,'0')}-${retDate.getFullYear()}<br><hr>`;
+        if(joiningStr.length === 10){
+            const jDate = pDate(joiningStr);
+            const dNow = getDiff(jDate, today);
+            html += `<strong>નોકરીનો સમય (અત્યાર સુધી):</strong><br>${dNow.y} વર્ષ, ${dNow.m} માસ, ${dNow.d} દિવસ<br>`;
+        }
+        if(today > retDate) html += `<strong>બાકી નોકરી:</strong> તમે નિવૃત્ત થઈ ગયેલ છો.`;
+        else {
+            const dRem = getDiff(today, retDate);
+            html += `<strong>બાકી નોકરીનો સમય:</strong><br>${dRem.y} વર્ષ, ${dRem.m} માસ, ${dRem.d} દિવસ`;
+        }
+        const res = document.getElementById("result7"); res.style.display="block"; res.innerHTML=html;
+    }
+</script>
+
+</body>
+</html>
